@@ -30,6 +30,7 @@ import {keyConfigStateToSHConfig, setConfigForCombinationForKeyConfigState} from
 import {encodeSHConfig} from './models/SHConfigEncoder';
 import {FormLabel, FormOptionButton, FormRowBox, FormTextField, FormValueText} from './components/FormCommon';
 import {DeviceFormRow} from './components/DeviceFormRow';
+import {NewVersionNotice} from './components/NewVersionNotice';
 
 const MainContentBox = styled(Box)`
   display: flex;
@@ -185,6 +186,7 @@ export const App: React.FC = () => {
         </AppBarContent>
       </AppBar>
       <Container maxWidth="md">
+        <NewVersionNotice />
         {configState && selectedKeypad ? (
           combinationIsFixed ? (
             <MainContentBox>
