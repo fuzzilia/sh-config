@@ -7,7 +7,14 @@ import IconButton from '@mui/material/IconButton';
 import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {KeyConfigState} from '../types';
-import {shConfigToKeyConfigState} from '../models/SHConConfig';
+import {convertLegacyCombinationOrder, SHConConfig, shConfigToKeyConfigState} from '../models/SHConConfig';
+import {CombinationOrderDialog} from './CombinationOrderDialog';
+
+interface LegacyConfig {
+  readonly storageIndex: ConfigStorageIndex;
+  readonly config: SHConConfig;
+  readonly converted: SHConConfig;
+}
 
 interface SavedConfigsPanelProps {
   onLoad(config: KeyConfigState): void;
@@ -15,12 +22,19 @@ interface SavedConfigsPanelProps {
 
 export const SavedConfigsPanel: React.FC<SavedConfigsPanelProps> = ({onLoad}) => {
   const [storageIndexes, setStorageIndexes] = useState<ConfigStorageIndex[]>([]);
+  const [legacyConfig, setLegacyConfig] = useState<LegacyConfig>();
   useEffect(() => {
     setStorageIndexes(loadConfigIndexes());
   }, []);
 
   const load = (storageIndex: ConfigStorageIndex) => {
-    onLoad(shConfigToKeyConfigState(storageIndex, loadConfig(storageIndex.id)));
+    const config = loadConfig(storageIndex.id);
+    const converted = convertLegacyCombinationOrder(config);
+    if (converted) {
+      setLegacyConfig({storageIndex, config, converted});
+    } else {
+      onLoad(shConfigToKeyConfigState(storageIndex, config));
+    }
   };
 
   const remove = (storageIndex: ConfigStorageIndex) => {
@@ -30,17 +44,26 @@ export const SavedConfigsPanel: React.FC<SavedConfigsPanelProps> = ({onLoad}) =>
   };
 
   return (
-    <List>
-      {storageIndexes.map((storageIndex) => (
-        <ListItem button={true} onClick={() => load(storageIndex)} key={storageIndex.id}>
-          <ListItemText>{`${storageIndex.label} : ${new Date(storageIndex.createdAt).toISOString()}`}</ListItemText>
-          <ListItemSecondaryAction>
-            <IconButton edge="end" aria-label="delete" onClick={() => remove(storageIndex)}>
-              <DeleteIcon />
-            </IconButton>
-          </ListItemSecondaryAction>
-        </ListItem>
-      ))}
-    </List>
+    <>
+      <List>
+        {storageIndexes.map((storageIndex) => (
+          <ListItem button={true} onClick={() => load(storageIndex)} key={storageIndex.id}>
+            <ListItemText>{`${storageIndex.label} : ${new Date(storageIndex.createdAt).toISOString()}`}</ListItemText>
+            <ListItemSecondaryAction>
+              <IconButton edge="end" aria-label="delete" onClick={() => remove(storageIndex)}>
+                <DeleteIcon />
+              </IconButton>
+            </ListItemSecondaryAction>
+          </ListItem>
+        ))}
+      </List>
+      {legacyConfig && (
+        <CombinationOrderDialog
+          onClose={() => setLegacyConfig(undefined)}
+          onSelectAsDisplayed={() => onLoad(shConfigToKeyConfigState(legacyConfig.storageIndex, legacyConfig.config))}
+          onSelectAsDevice={() => onLoad(shConfigToKeyConfigState(legacyConfig.storageIndex, legacyConfig.converted))}
+        />
+      )}
+    </>
   );
 };

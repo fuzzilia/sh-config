@@ -54,7 +54,7 @@ export function saveConfig(id: number, label: string, createdAt: number, config:
     currentIndexes[currentIndexesIndex] = {...currentIndexes[currentIndexesIndex], label};
     storage.setItem(configIndexesKey, JSON.stringify(currentIndexes));
   }
-  storage.setItem(configKey(id), JSON.stringify(config));
+  storage.setItem(configKey(id), JSON.stringify({...config, combinationOrderIsFixed: true}));
 }
 
 export function deleteConfig(id: number): ConfigStorageIndex[] {

@@ -1,9 +1,10 @@
 import {KeypadButton, KeypadName, keypads, KeypadStick} from './keypads';
 import {eightButtonDirections, fourButtonDirections} from './SHControllerManager';
 import {KeyConfigByCombination, KeyConfigState} from '../types';
-import {replaceAt} from './utils';
+import {replaceAt, scalarArrayEquals} from './utils';
 import {ConfigStorageIndex} from './ConfigStorage';
 import {makeCombinations} from './KeyConfig';
+import {encodeSHConfig} from './SHConfigEncoder';
 
 export interface ModifierKeyBase {
   readonly shift?: boolean;
@@ -38,6 +39,11 @@ export interface SHConConfig {
   readonly keypadName: KeypadName;
   readonly combinationButtonNames: readonly string[];
   readonly configsByCombination: {readonly [key: string]: SHConConfigByCombination};
+  /**
+   * 組み合わせの並び順の不具合を修正した版で保存したデータかどうか。ブラウザへの保存時だけ付ける。
+   * 付いていないデータは、画面と違う割り当てでデバイスに書き込まれていた可能性がある。
+   */
+  readonly combinationOrderIsFixed?: boolean;
 }
 
 export type SHStickConfig = SHFourButtonStickConfig | SHEightButtonStickConfig | SHRotateStickConfig;
@@ -246,6 +252,48 @@ export function shConfigCombinationKey(
   combination: readonly boolean[],
 ): string {
   return combinationButtonNames.map((name, index) => (combination[index] ? name : '')).join('-');
+}
+
+/**
+ * ボタン番号順に並べた組み合わせ(デバイスでの並び)から、configsByCombinationのキーを作る。
+ * combinationButtonNamesは画面での並び順で、ボタン番号順とは限らないので、位置ではなく名前で対応させる。
+ */
+export function shConfigCombinationKeyFromSorted(
+  combinationButtonNames: readonly string[],
+  sortedCombinationButtonNames: readonly string[],
+  sortedCombination: readonly boolean[],
+): string {
+  return shConfigCombinationKey(
+    combinationButtonNames,
+    combinationButtonNames.map((name) => sortedCombination[sortedCombinationButtonNames.indexOf(name)]),
+  );
+}
+
+/**
+ * 並び順の不具合があった版で書き込んだときの、デバイスの実際の動きに合わせて設定を読み替える。
+ * 不具合があった版は、画面での並び順のi番目のボタンを、デバイスでの並び順のi番目として書き込んでいた。
+ * 読み替えても割り当てが変わらない場合は、undefinedを返す。
+ */
+export function convertLegacyCombinationOrder(config: SHConConfig): SHConConfig | undefined {
+  const keypad = keypads.find((keypad) => keypad.name === config.keypadName);
+  if (config.combinationOrderIsFixed || !keypad) {
+    return undefined;
+  }
+  const {combinationButtonNames} = config;
+  const sortedNames = [...keypad.buttons]
+    .sort((a, b) => a.number - b.number)
+    .map(({name}) => name)
+    .filter((name) => combinationButtonNames.includes(name));
+  const configsByCombination: {[key: string]: SHConConfigByCombination} = {};
+  makeCombinations(sortedNames.length).forEach((combination) => {
+    const actualKey = shConfigCombinationKeyFromSorted(combinationButtonNames, sortedNames, combination);
+    configsByCombination[actualKey] =
+      config.configsByCombination[shConfigCombinationKey(combinationButtonNames, combination)];
+  });
+  const converted: SHConConfig = {...config, configsByCombination};
+  const before = new Uint8Array(encodeSHConfig(keypads, config));
+  const after = new Uint8Array(encodeSHConfig(keypads, converted));
+  return scalarArrayEquals([...before], [...after]) ? undefined : converted;
 }
 
 export function keyConfigStateToSHConfig(state: KeyConfigState): SHConConfig {
