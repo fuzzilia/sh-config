@@ -6,7 +6,7 @@ import {
   shButtonConfigsActiveCount,
   SHConConfig,
   SHConConfigByCombination,
-  shConfigCombinationKey,
+  shConfigCombinationKeyFromSorted,
   shStickConfigActiveCount,
   shStickConfigsActiveCount,
 } from './SHConConfig';
@@ -69,8 +69,13 @@ export function encodeSHConfig(keypads: readonly Keypad[], config: SHConConfig):
     writer.writeUint8(ButtonBlockType.Empty | ((emptyCount - 1) << 4));
   };
 
+  const sortedCombinationButtonNames = combinationButtons.map(({name}) => name);
   makeCombinations(combinationButtons.length).forEach((combination) => {
-    const combinationKey = shConfigCombinationKey(config.combinationButtonNames, combination);
+    const combinationKey = shConfigCombinationKeyFromSorted(
+      config.combinationButtonNames,
+      sortedCombinationButtonNames,
+      combination,
+    );
     const configForCombination: SHConConfigByCombination | undefined = config.configsByCombination[combinationKey];
     const buttonConfigCount = shButtonConfigsActiveCount(standardButtons, configForCombination.buttons);
     const stickConfigCount = shStickConfigsActiveCount(sortSticks, configForCombination.sticks);

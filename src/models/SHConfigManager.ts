@@ -1,4 +1,4 @@
-import {SHButtonConfig, SHConConfig, shConfigCombinationKey, SHStickConfig} from './SHConConfig';
+import {SHButtonConfig, SHConConfig, shConfigCombinationKeyFromSorted, SHStickConfig} from './SHConConfig';
 import {Keypad, KeypadButton, keypads, KeypadStick} from './keypads';
 import {makeCombinations} from './KeyConfig';
 
@@ -39,8 +39,13 @@ export class SHConfigManager {
     });
     this._buttonConfigs = [];
     this._stickConfigs = [];
+    const sortedCombinationButtonNames = this._combinationButtonIndexes.map((index) => this.sortButtons[index].name);
     makeCombinations(config.combinationButtonNames.length).forEach((combination) => {
-      const combinationKey = shConfigCombinationKey(config.combinationButtonNames, combination);
+      const combinationKey = shConfigCombinationKeyFromSorted(
+        config.combinationButtonNames,
+        sortedCombinationButtonNames,
+        combination,
+      );
       const buttons: (SHButtonConfig | undefined)[] = [];
       this.sortButtons.forEach((button) =>
         buttons.push(config.configsByCombination[combinationKey].buttons[button.name]),
