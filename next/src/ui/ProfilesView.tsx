@@ -2,9 +2,10 @@
 // データを読み込む・書き出すのはここで行う
 // (現行の sh-config の初期画面「デバイスを選択して設定を作成」「ブラウザに保存された設定をロード」に当たる)
 
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {ASSIGN_SHORT} from '../model/assign';
 import {controlLabel, getDevice} from '../model/devices';
+import {readShConfigStorage} from '../model/shconfig';
 import {DEFAULT_PROFILE_NAME, deleteProfile, duplicateProfile, redo, undo, useHistory} from '../model/store';
 import type {Profile} from '../model/types';
 import {Icon} from './bits';
@@ -39,7 +40,9 @@ export function ProfilesView({
   const {state} = useApp();
   const history = useHistory();
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const only = state.profiles.length <= 1;
+  const none = state.profiles.length === 0;
+  // 従来の SH-Config でこのブラウザに保存した設定 (あれば、取り込めることを案内する)
+  const legacy = useMemo(() => (none ? readShConfigStorage().length : 0), [none]);
 
   return (
     <main className="main profiles">
@@ -143,8 +146,6 @@ export function ProfilesView({
                         type="button"
                         className="btn btn-sm btn-ghost"
                         aria-label={`「${name}」を削除する`}
-                        disabled={only}
-                        title={only ? '最後の 1 件は削除できません' : undefined}
                         onClick={() => setConfirmId(p.id)}
                       >
                         <Icon name="trash" size={14} /> 削除…
@@ -155,7 +156,20 @@ export function ProfilesView({
               );
             })}
           </ul>
-          {only && <p className="hint">プロファイルは 1 件以上必要なので、最後の 1 件は削除できません。</p>}
+          {none && (
+            <div className="empty-card profiles-empty">
+              <b>プロファイルがまだありません。</b>
+              <span>上の「新しいプロファイルを作る…」から作ってください。</span>
+              {legacy > 0 && (
+                <span className="profiles-empty-legacy">
+                  このブラウザには、従来の SH-Config で保存した設定が {legacy} 件あります。
+                  <button type="button" className="btn btn-sm" onClick={() => onData({tab: 'import'})}>
+                    <Icon name="upload" size={14} /> 取り込む…
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
         </section>
         <section className="card">
           <h2>データの読み込みと書き出し</h2>
@@ -167,7 +181,13 @@ export function ProfilesView({
             <button type="button" className="btn" onClick={() => onData({tab: 'import'})}>
               <Icon name="upload" size={14} /> 読み込む…
             </button>
-            <button type="button" className="btn" onClick={() => onData({tab: 'export', scope: 'all'})}>
+            <button
+              type="button"
+              className="btn"
+              disabled={none}
+              title={none ? '書き出すプロファイルがありません' : undefined}
+              onClick={() => onData({tab: 'export', scope: 'all'})}
+            >
               <Icon name="download" size={14} /> すべてのプロファイルを書き出す…
             </button>
           </div>
