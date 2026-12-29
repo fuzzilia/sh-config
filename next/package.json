@@ -1,0 +1,27 @@
+{
+  "name": "sh-config-next",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "prettier": "prettier --write src"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/w3c-web-hid": "^1.0.7",
+    "@types/web-bluetooth": "^0.0.22",
+    "@vitejs/plugin-react": "^4",
+    "prettier": "^3",
+    "typescript": "^5",
+    "vite": "^6"
+  }
+}

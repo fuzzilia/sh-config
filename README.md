@@ -22,6 +22,21 @@ yarn
 yarn dev
 ```
 
+### 新しいバージョンの設定画面
+
+`next/` に、新しいバージョンの設定画面が入っています (従来の画面とは別のアプリで、yarn の workspace になっています)。
+詳しくは [next/README.md](next/README.md) を見てください。
+
+- 従来の画面: `https://fuzzilia.github.io/sh-config/` (`src/`、webpack)
+- 新しいバージョン: `https://fuzzilia.github.io/sh-config/next/` (`next/`、Vite)
+
+```sh
+yarn dev:next   # 新しいバージョンの開発モード (port 8082)
+yarn build      # 両方をビルドする (docs/ と docs/next/)
+```
+
+従来の画面の開発モード (`yarn dev`) で `/next/` を開くには、先に `yarn build:next` を実行しておきます。
+
 ### 公開
 
 masterにマージすると、GitHub Actionsがテストとビルドを行い、GitHub Pagesに公開します。

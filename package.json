@@ -1,7 +1,11 @@
 {
   "name": "second-hand-config",
   "version": "0.1.0",
+  "private": true,
   "license": "MIT",
+  "workspaces": [
+    "next"
+  ],
   "homepage": "https://fuzzilia.github.io/sh-config/",
   "dependencies": {
     "@emotion/react": "^11.10.5",
@@ -45,8 +49,11 @@
   },
   "scripts": {
     "test": "jest",
-    "build": "NODE_ENV=production webpack --mode production",
+    "build": "yarn build:legacy && yarn build:next",
+    "build:legacy": "NODE_ENV=production webpack --mode production",
+    "build:next": "yarn workspace sh-config-next build",
     "dev": "webpack serve --hot --mode development",
+    "dev:next": "yarn workspace sh-config-next dev",
     "lint": "eslint --ext .jsx,.js,.tsx,.ts ./src && prettier -c src",
     "prettier": "prettier -w src",
     "typecheck": "tsc"
