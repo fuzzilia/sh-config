@@ -30,7 +30,7 @@ React 19 / TypeScript 5 / Vite を使います (従来の画面は React 18 / we
   - `copy.ts` 標準の定義からコピーするときの計算 (重なったキーを優先順位・選び直しで 1 件に絞る)
   - `sim.ts` 確認モードの判定 (現行ファームウェアの判定をなぞる) / `compile.ts` 書き込みデータ (現行 sh-config と同じ形式) への変換 / `store.ts` 状態・保存・Undo
   - `shconfig.ts` 現行 sh-config の保存データの取り込み / `firmware.ts` ファームウェアのバージョンと機能への対応 (ジェスチャー)
-- `src/transport/` — 仮想デバイス / WebHID / Web Bluetooth。通信仕様は仮 (バージョンの読み取りだけは実際の BLE の Device Information Service)
+- `src/transport/` — WebHID / Web Bluetooth での接続と書き込み。手順は従来の画面 (`../src/models/KeyConfigHidService.ts`・`KeyConfigService.ts`) と同じ。仮想デバイス (書き込みの流れだけを試すもの) は `yarn dev:next` のときだけ出る
 - `src/ui/` — 画面。`styles.css` の先頭にデザイントークン
   - `ProfilesView.tsx` 最初に出すプロファイル選択の画面 / `ProfileDialog.tsx` プロファイルの作成 (3 段階) と、デバイス・割り当て方の変更
   - `MappingView.tsx` 割り当て画面 (押し方の選択・図 / リストの切り替え・右ペインのショートカット一覧・重ねて出すショートカットの編集)

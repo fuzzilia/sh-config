@@ -29,6 +29,9 @@ import {cx, Dialog, Icon, Keycaps} from './bits';
 import {useApp} from './context';
 import {DeviceCanvas} from './DeviceCanvas';
 
+/** 仮想デバイス (実機の代わりに書き込みの流れだけを試すもの) は、開発用のサーバー (yarn dev:next) でだけ出す */
+const SHOW_VIRTUAL = import.meta.env.DEV;
+
 export const KIND_LABEL: Record<TransportKind, string> = {
   virtual: '仮想デバイス',
   hid: 'USB (WebHID)',
@@ -242,14 +245,16 @@ export function DeviceView() {
                 未接続
               </p>
               <div className="conn-buttons">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={conn.connecting !== null}
-                  onClick={() => void connect('virtual', device)}
-                >
-                  <Icon name="play" size={14} /> 仮想デバイスで試す
-                </button>
+                {SHOW_VIRTUAL && (
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={conn.connecting !== null}
+                    onClick={() => void connect('virtual', device)}
+                  >
+                    <Icon name="play" size={14} /> 仮想デバイスで試す (開発用)
+                  </button>
+                )}
                 {device.transports.includes('hid') && (
                   <button
                     type="button"
@@ -271,11 +276,11 @@ export function DeviceView() {
                   </button>
                 )}
               </div>
-              <p className="hint">
-                仮想デバイスは、実機が無くても書き込みの流れを試せるようにするためのものです。
-                {((device.transports.includes('hid') && !hid) || (device.transports.includes('ble') && !ble)) &&
-                  ' このブラウザは WebHID / Web Bluetooth の一部に対応していません (Chrome / Edge で使えます)。'}
-              </p>
+              {((device.transports.includes('hid') && !hid) || (device.transports.includes('ble') && !ble)) && (
+                <p className="hint">
+                  このブラウザは WebHID / Web Bluetooth の一部に対応していません (Chrome / Edge で使えます)。
+                </p>
+              )}
             </>
           )}
           {conn.error && (
@@ -455,7 +460,7 @@ export function DemoPanel() {
         </button>
       </header>
 
-      {!transport && <p className="demo-off">先に「接続」でデバイス (または仮想デバイス) につないでください。</p>}
+      {!transport && <p className="demo-off">先に「接続」でデバイスにつないでください。</p>}
 
       {transport && (
         <div className={cx('demo-body', !running && 'is-idle')}>
