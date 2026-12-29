@@ -2,7 +2,8 @@
 
 SH-Controller の設定画面の新しいバージョンです。従来の画面 (リポジトリ直下の `src/`) とは別のアプリとして、このディレクトリに置いています。
 
-- 公開先: `https://fuzzilia.github.io/sh-config/next/` (従来の画面は `https://fuzzilia.github.io/sh-config/`)
+- 公開先: `https://fuzzilia.github.io/sh-config/2.0/` (従来の画面は `https://fuzzilia.github.io/sh-config/`)
+  - URL のパスはビルドの出力先 (`vite.config.ts` の `outDir`、`docs/2.0/`) で決まります。このディレクトリの名前 (`next/`) とは別です
 - 従来の画面にはお知らせとリンクを出しています (`src/components/NewVersionNotice.tsx`)。この画面のヘッダーには従来の画面へ戻るリンクがあります
 - 書き込むデータの形式は従来の画面と同じです。従来の画面でブラウザに保存した設定は、同じブラウザなら「データ」から取り込めます
 - 保存先は、従来の画面とは別のキー (`sh-config-next/...`) の localStorage です
@@ -12,7 +13,7 @@ SH-Controller の設定画面の新しいバージョンです。従来の画面
 リポジトリ直下で実行します (yarn の workspace として入っています)。
 
 - `yarn dev:next` — dev server (port 8082)
-- `yarn build:next` — 型チェックをして `docs/next/` へビルド
+- `yarn build:next` — 型チェックをして `docs/2.0/` へビルド
 - `yarn build` — 従来の画面と新しいバージョンの両方をビルド
 - `yarn workspace sh-config-next prettier` — prettier
 
