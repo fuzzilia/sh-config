@@ -72,11 +72,7 @@ export async function connect(kind: TransportKind, device: DeviceDef) {
   set({connecting: kind, error: ''});
   try {
     const transport =
-      kind === 'virtual'
-        ? new VirtualTransport()
-        : kind === 'hid'
-          ? await connectHid(device)
-          : await connectBle(device);
+      kind === 'virtual' ? new VirtualTransport() : kind === 'hid' ? await connectHid() : await connectBle();
     transport.onDisconnect(() => {
       if (conn.transport === transport) set({...IDLE});
     });
