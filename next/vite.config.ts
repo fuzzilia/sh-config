@@ -19,8 +19,8 @@ function classicScript(): Plugin {
   };
 }
 
-// 新しいバージョンの設定画面。従来の画面 (リポジトリ直下の webpack のビルド) と同じ docs/ の下の next/ に出力する。
-// 公開先は https://fuzzilia.github.io/sh-config/next/ になる。
+// 新しいバージョンの設定画面。従来の画面 (リポジトリ直下の webpack のビルド) と同じ docs/ の下の 2.0/ に出力する。
+// 公開先は https://fuzzilia.github.io/sh-config/2.0/ になる。
 export default defineConfig({
   // どのパスに置いても (アプリに同梱したときも) 動くように、相対パスで読み込む
   base: './',
@@ -29,7 +29,7 @@ export default defineConfig({
     port: 8082,
   },
   build: {
-    outDir: '../docs/next',
+    outDir: '../docs/2.0',
     emptyOutDir: true,
     modulePreload: false,
     // スタイルもスクリプトに含めて 1 ファイルにしているので、大きさの警告のしきい値を上げておく

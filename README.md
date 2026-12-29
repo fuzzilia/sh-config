@@ -28,14 +28,14 @@ yarn dev
 詳しくは [next/README.md](next/README.md) を見てください。
 
 - 従来の画面: `https://fuzzilia.github.io/sh-config/` (`src/`、webpack)
-- 新しいバージョン: `https://fuzzilia.github.io/sh-config/next/` (`next/`、Vite)
+- 新しいバージョン: `https://fuzzilia.github.io/sh-config/2.0/` (`next/`、Vite)
 
 ```sh
 yarn dev:next   # 新しいバージョンの開発モード (port 8082)
-yarn build      # 両方をビルドする (docs/ と docs/next/)
+yarn build      # 両方をビルドする (docs/ と docs/2.0/)
 ```
 
-従来の画面の開発モード (`yarn dev`) で `/next/` を開くには、先に `yarn build:next` を実行しておきます。
+従来の画面の開発モード (`yarn dev`) で `/2.0/` を開くには、先に `yarn build:next` を実行しておきます。
 
 ### 公開
 

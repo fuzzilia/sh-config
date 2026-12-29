@@ -131,7 +131,7 @@ function Shell() {
         ) : (
           <h2 className="screen-title">プロファイル選択</h2>
         )}
-        {/* 従来の設定画面は 1 つ上のパスにある (docs/index.html と docs/next/index.html) */}
+        {/* 従来の設定画面は 1 つ上のパスにある (docs/index.html と docs/2.0/index.html) */}
         <a
           className="legacy-link"
           href={LEGACY_URL}

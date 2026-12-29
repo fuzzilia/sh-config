@@ -7,9 +7,9 @@ import {styled} from '@mui/material';
 
 /**
  * 新しいバージョンの設定画面の場所 (このページからの相対パス)。
- * ビルドすると、この画面は docs/index.html、新しいバージョンは docs/next/index.html に出力される。
+ * ビルドすると、この画面は docs/index.html、新しいバージョンは docs/2.0/index.html に出力される。
  */
-export const nextVersionUrl = 'next/index.html';
+export const nextVersionUrl = '2.0/index.html';
 
 const dismissedKey = 'sh-config/next-version-notice-dismissed';
 

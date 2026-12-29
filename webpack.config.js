@@ -39,8 +39,8 @@ module.exports = {
     port: 8081,
     static: [
       {directory: path.resolve(__dirname, 'public')},
-      // 新しいバージョン (next/) は vite でビルドする。yarn build:next で出力しておくと、開発中も /next/ で開ける
-      {directory: path.resolve(__dirname, 'docs/next'), publicPath: '/next'},
+      // 新しいバージョン (next/) は vite でビルドする。yarn build:next で出力しておくと、開発中も /2.0/ で開ける
+      {directory: path.resolve(__dirname, 'docs/2.0'), publicPath: '/2.0'},
     ],
   },
 
