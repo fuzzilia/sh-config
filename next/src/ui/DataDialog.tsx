@@ -5,7 +5,7 @@ import {
   DEFAULT_PROFILE_NAME,
   importProfile,
   replaceState,
-  resetToSample,
+  clearAll,
   validateDefs,
   validateProfile,
   validateState,
@@ -34,7 +34,10 @@ export type DataMode = {tab: 'export'; scope: Scope} | {tab: 'import'};
 export function DataDialog({onClose, mode}: {onClose: () => void; mode: DataMode}) {
   const {state, profile} = useApp();
   const [tab, setTab] = useState<'export' | 'import'>(mode.tab);
-  const [scope, setScope] = useState<Scope>(mode.tab === 'export' ? mode.scope : 'all');
+  const [pickedScope, setScope] = useState<Scope>(mode.tab === 'export' ? mode.scope : 'all');
+  // プロファイルが 1 件も無いときは「1 件だけ」を選べない
+  const none = state.profiles.length === 0;
+  const scope: Scope = none ? 'all' : pickedScope;
   const [notice, setNotice] = useState('');
   const [downloads, setDownloads] = useState<Downloads | null>(null);
   const embedded = !!claudeRuntime()?.use;
@@ -113,7 +116,9 @@ export function DataDialog({onClose, mode}: {onClose: () => void; mode: DataMode
                 value={scope}
                 onChange={setScope}
                 options={[
-                  {value: 'profile', label: `「${profile.name || DEFAULT_PROFILE_NAME}」だけ`},
+                  ...(none
+                    ? []
+                    : [{value: 'profile' as const, label: `「${profile.name || DEFAULT_PROFILE_NAME}」だけ`}]),
                   {value: 'all', label: 'すべてのプロファイル'},
                 ]}
               />
@@ -316,17 +321,17 @@ function ImportPane({onDone}: {onDone: (message: string) => void}) {
       <div className="data-reset">
         {confirming === 'reset' ? (
           <span className="inline-confirm">
-            <small>すべてのプロファイルと定義が最初のサンプルに戻ります。</small>
+            <small>すべてのプロファイルと、編集したショートカットの定義が消えます。</small>
             <button
               type="button"
               className="btn btn-sm btn-danger"
               onClick={() => {
-                resetToSample();
+                clearAll();
                 setConfirming(null);
-                onDone('サンプルの状態に戻しました。一覧の上の「元に戻す」で取り消せます。');
+                onDone('すべて消しました。一覧の上の「元に戻す」で取り消せます。');
               }}
             >
-              サンプルに戻す
+              すべて消す
             </button>
             <button type="button" className="btn btn-sm btn-ghost" autoFocus onClick={() => setConfirming(null)}>
               やめる
@@ -334,7 +339,7 @@ function ImportPane({onDone}: {onDone: (message: string) => void}) {
           </span>
         ) : (
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirming('reset')}>
-            最初のサンプルに戻す…
+            すべてのプロファイルを消す…
           </button>
         )}
       </div>

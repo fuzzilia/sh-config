@@ -9,7 +9,6 @@ import {detectLayout, guessLayout, guessOs, isValidChord, MOD_ORDER, normalizeMo
 // 新しいプロファイルの配列の初期値に使うので、開いた時点で調べ始めておく
 detectLayout();
 import {buildUsageIndex, defaultRefDefIds, hasButtonData, refDefs, resolveDef} from './resolve';
-import {makeInitialState} from './sample';
 import {
   BASE,
   emptyLayer,
@@ -53,17 +52,22 @@ function load(): AppState {
       if (parsed) return parsed;
     }
   } catch {
-    // 保存領域が使えない / 壊れている場合はサンプルから始める
+    // 保存領域が使えない / 壊れている場合は空の状態から始める
   }
   if (raw) {
-    // 読めなかったデータは、サンプルで上書きされる前に別のキーへ退避しておく
+    // 読めなかったデータは、上書きされる前に別のキーへ退避しておく
     try {
       localStorage.setItem(`${STORAGE_KEY}/unreadable`, raw);
     } catch {
       // 退避できなくても続ける
     }
   }
-  return makeInitialState();
+  return emptyState();
+}
+
+/** プロファイルが 1 件も無い状態。初めて開いたときはここから始まる */
+function emptyState(): AppState {
+  return {version: 1, profiles: [], activeProfileId: '', defs: []};
 }
 
 // ---- 読み込んだ JSON の検査 ---------------------------------------------------
@@ -169,7 +173,7 @@ export function validateDefs(data: unknown): ShortcutDef[] {
 export function validateState(data: unknown): AppState | null {
   if (!data || typeof data !== 'object') return null;
   const s = data as Partial<AppState>;
-  if (s.version !== 1 || !Array.isArray(s.profiles) || s.profiles.length === 0) return null;
+  if (s.version !== 1 || !Array.isArray(s.profiles)) return null;
   const defs = validateDefs(s.defs);
   const profiles = s.profiles.map((p) => validateProfile(p, defs));
   if (profiles.some((p) => p === null)) return null;
@@ -177,7 +181,7 @@ export function validateState(data: unknown): AppState | null {
   return {
     version: 1,
     profiles: ok,
-    activeProfileId: ok.some((p) => p.id === s.activeProfileId) ? s.activeProfileId! : ok[0].id,
+    activeProfileId: ok.some((p) => p.id === s.activeProfileId) ? s.activeProfileId! : (ok[0]?.id ?? ''),
     defs,
   };
 }
@@ -437,13 +441,31 @@ export function useHistory(): {canUndo: boolean; canRedo: boolean} {
   useSyncExternalStore(subscribe, () => historyVersion);
   return {canUndo: past.length > 0, canRedo: future.length > 0};
 }
+/**
+ * プロファイルが 1 件も無いときに、開いているプロファイルの代わりに返すもの。
+ * 画面の部品が「開いているプロファイル」を常に読めるようにするためで、一覧には出ず、保存も編集もされない
+ */
+const NO_PROFILE: Profile = {
+  id: '',
+  name: '',
+  deviceId: getDevice('').id,
+  os: guessOs(),
+  layout: 'us',
+  assign: 'direct',
+  refDefIds: [],
+  roles: [],
+  combos: [],
+  layers: {[BASE]: emptyLayer()},
+};
+
 export function activeProfile(s: AppState): Profile {
-  return s.profiles.find((p) => p.id === s.activeProfileId) ?? s.profiles[0];
+  return s.profiles.find((p) => p.id === s.activeProfileId) ?? s.profiles[0] ?? NO_PROFILE;
 }
 
 // ---- プロファイル -----------------------------------------------------------
 
 function mapProfile(s: AppState, fn: (p: Profile) => Profile): AppState {
+  if (s.profiles.length === 0) return s;
   const current = activeProfile(s);
   const next = fn(current);
   if (next === current) return s;
@@ -529,12 +551,13 @@ export function duplicateProfile(id: string) {
 
 export function deleteProfile(id: string) {
   update((s) => {
-    if (s.profiles.length <= 1) return s;
+    // 最後の 1 件も消せる (0 件になったら、プロファイル選択の画面に「まだありません」と出る)
     const profiles = s.profiles.filter((p) => p.id !== id);
+    if (profiles.length === s.profiles.length) return s;
     return {
       ...s,
       profiles,
-      activeProfileId: s.activeProfileId === id ? profiles[0].id : s.activeProfileId,
+      activeProfileId: s.activeProfileId === id ? (profiles[0]?.id ?? '') : s.activeProfileId,
     };
   });
 }
@@ -861,6 +884,7 @@ export function importProfile(profile: Profile, defs: ShortcutDef[] = []) {
   });
 }
 
-export function resetToSample() {
-  update(() => makeInitialState());
+/** すべてのプロファイルと定義を消して、初めて開いたときの状態に戻す */
+export function clearAll() {
+  update(() => emptyState());
 }
