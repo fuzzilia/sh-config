@@ -22,6 +22,11 @@ yarn
 yarn dev
 ```
 
+### 公開
+
+masterにマージすると、GitHub Actionsがテストとビルドを行い、GitHub Pagesに公開します。
+リポジトリの Settings > Pages > Source を「GitHub Actions」にしておく必要があります。
+
 ## License
 
 MIT
