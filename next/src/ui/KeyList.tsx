@@ -52,7 +52,6 @@ interface Row {
   status?: string;
   /** 見出しの行 (スティックの名前と使い方) */
   heading?: boolean;
-  combo?: boolean;
 }
 
 const stickModeLabel = (b: StickBinding | undefined) =>
@@ -63,17 +62,6 @@ const stickModeLabel = (b: StickBinding | undefined) =>
       : '4 方向に割り当て';
 
 function buttonRows(control: ButtonDef, profile: Profile, layerId: LayerId, gyro: boolean): Row[] {
-  if (profile.combos.includes(control.id)) {
-    return [
-      {
-        key: 'combo',
-        op: '',
-        action: undefined,
-        note: '組み合わせボタン',
-        combo: true,
-      },
-    ];
-  }
   const own = profile.layers[layerId]?.buttons[control.id];
   const nonBase = layerId !== BASE;
   // 傾けて入力を入れただけでまだ何も置いていないときも、右の編集欄と同じく傾きの行を出して編集できるようにする
@@ -195,23 +183,24 @@ export function KeyList({
   layerId,
   selectedId,
   onSelect,
-  picking,
-  onPick,
 }: {
   layerId: LayerId;
   /** 詳しい設定のポップアップを開いている入力 */
   selectedId: string | null;
   /** 行に入りきらない設定のポップアップを開く */
   onSelect: (id: string) => void;
-  /** 組み合わせボタンにするボタンを選んでいる最中 */
-  picking: boolean;
-  onPick: (id: string) => void;
 }) {
   const {profile, device} = useApp();
+  // 組み合わせボタンは割り当てる先ではないので、リストには出さない (どれが組み合わせボタンかは上の「押し方」で分かる)。
+  // スティックは行が多いので、ボタンのあとにまとめて一番下に置く
+  const controls = [
+    ...device.controls.filter((c) => c.type === 'button' && !profile.combos.includes(c.id)),
+    ...device.controls.filter((c) => c.type === 'stick'),
+  ];
 
   return (
     <div className="table-wrap klist-wrap">
-      <table className={cx('rtable klist', picking && 'is-picking')}>
+      <table className="rtable klist">
         <caption className="klist-cap">「{layerName(profile, layerId)}」の割り当て</caption>
         <thead>
           <tr>
@@ -229,15 +218,13 @@ export function KeyList({
             </th>
           </tr>
         </thead>
-        {device.controls.map((control) => (
+        {controls.map((control) => (
           <ControlRows
             key={control.id}
             control={control}
             layerId={layerId}
             selected={selectedId === control.id}
-            onSelect={() => !picking && onSelect(control.id)}
-            picking={picking}
-            onPick={() => onPick(control.id)}
+            onSelect={() => onSelect(control.id)}
           />
         ))}
       </table>
@@ -250,27 +237,20 @@ function ControlRows({
   layerId,
   selected,
   onSelect,
-  picking,
-  onPick,
 }: {
   control: ControlDef;
   layerId: LayerId;
   selected: boolean;
   onSelect: () => void;
-  picking: boolean;
-  onPick: () => void;
 }) {
   const {profile, device} = useApp();
   const rows =
     control.type === 'button'
       ? buttonRows(control, profile, layerId, device.gyro)
       : stickRows(control, profile, layerId);
-  const isCombo = control.type === 'button' && profile.combos.includes(control.id);
-  const pickable = picking && control.type === 'button' && !isCombo;
-  const comboIdx = profile.combos.indexOf(control.id);
 
   return (
-    <tbody className={cx('kl-group', selected && 'is-selected', isCombo && `layer-c${comboIdx}`)}>
+    <tbody className={cx('kl-group', selected && 'is-selected')}>
       {rows.map((r, i) => {
         const idPrefix = `kl-${layerId}-${control.id}-${r.key}`;
         const name = `${control.label} ${control.hint}`;
@@ -286,19 +266,6 @@ function ControlRows({
                 <span className="kl-name">
                   <b className="kl-ref">{control.label}</b>
                   <small>{control.hint}</small>
-                  {pickable && (
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-primary kl-pick"
-                      aria-label={`${control.label} を組み合わせボタンにする`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPick();
-                      }}
-                    >
-                      このボタンにする
-                    </button>
-                  )}
                 </span>
               ) : (
                 // 2 行目以降は名前を繰り返さない (見た目だけ。読み上げではどの入力の行か分かるようにする)
@@ -312,7 +279,7 @@ function ControlRows({
                   <StickKindSelect control={control} layerId={layerId} />
                   {r.op.includes('(') && <small>{r.op.slice(r.op.indexOf('(') + 1, -1)}</small>}
                 </span>
-              ) : i === 0 && control.type === 'button' && device.gyro && !isCombo ? (
+              ) : i === 0 && control.type === 'button' && device.gyro ? (
                 <ButtonKindSelect control={control} layerId={layerId} />
               ) : (
                 r.op
@@ -323,14 +290,12 @@ function ControlRows({
               className="kl-val"
               // ショートカットを割り当てるプロファイルでは、右の一覧から落として割り当てられる
               onRole={
-                profile.assign === 'role' && r.onChange && !r.combo && !r.note && !r.heading
+                profile.assign === 'role' && r.onChange && !r.note && !r.heading
                   ? (roleId) => r.onChange!({kind: 'role', roleId})
                   : undefined
               }
             >
-              {r.combo ? (
-                <span className="kl-combo">組み合わせボタン</span>
-              ) : r.note ? (
+              {r.note ? (
                 <span className="faint kl-note">{r.note}</span>
               ) : r.heading ? null : r.onChange ? (
                 <InlineEditor row={r} label={`${name} ${r.op} の割り当て`} idPrefix={idPrefix} />
@@ -342,8 +307,8 @@ function ControlRows({
               <div className="status">
                 {r.status && <span className="badge badge-inherit">{r.status}</span>}
                 {problem && <span className="badge badge-warn">{problem}</span>}
-                {/* 行に入りきらない設定 (長押し・連打など) はポップアップで。組み合わせボタンには無い */}
-                {i === 0 && !isCombo && !picking && (
+                {/* 行に入りきらない設定 (長押し・連打など) はポップアップで */}
+                {i === 0 && (
                   <button
                     type="button"
                     className="callout-more kl-more"

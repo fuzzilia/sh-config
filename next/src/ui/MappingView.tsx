@@ -238,13 +238,7 @@ export function MappingView({
               />
             </div>
           ) : (
-            <KeyList
-              layerId={layerId}
-              selectedId={selectedId}
-              onSelect={openDetail}
-              picking={false}
-              onPick={() => {}}
-            />
+            <KeyList layerId={layerId} selectedId={selectedId} onSelect={openDetail} />
           )}
         </div>
       </div>
